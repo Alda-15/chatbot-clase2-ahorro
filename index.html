@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanzaSmart IA – Tutor de Ahorro Inteligente</title>
+<style>
+:root{
+  --bg1:#070b18; --bg2:#0f2b3f; --card:#101827; --card2:#172235;
+  --border:#28394f; --text:#f2f7ff; --muted:#9eb0c6;
+  --primary:#10b7c9; --accent:#19e2aa; --warning:#ffd166;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial, Helvetica, sans-serif; color:var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(16,183,201,.25), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(25,226,170,.18), transparent 34%),
+    linear-gradient(135deg,var(--bg1),var(--bg2));
+}
+.wrapper{max-width:980px;margin:0 auto;padding:24px 14px 40px}
+.card{
+  background:rgba(16,24,39,.92); border:1px solid rgba(25,226,170,.20);
+  border-radius:28px; overflow:hidden; box-shadow:0 25px 65px rgba(0,0,0,.38);
+}
+.header{
+  padding:24px; display:flex; gap:16px; align-items:center; border-bottom:1px solid var(--border);
+}
+.icon{
+  width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:34px;
+  background:linear-gradient(135deg,var(--primary),var(--accent)); box-shadow:0 0 25px rgba(25,226,170,.35);
+}
+.title h1{margin:0;font-size:1.9rem;line-height:1.1}
+.title p{margin:8px 0 0;color:var(--accent);font-weight:600}
+.status{
+  margin-left:auto; padding:9px 14px; border-radius:20px; color:var(--accent);
+  border:1px solid rgba(25,226,170,.35); background:rgba(25,226,170,.08); font-weight:bold;
+}
+.layout{display:grid;grid-template-columns:1fr 310px;min-height:660px}
+.chat{display:flex;flex-direction:column;min-height:660px}
+.messages{flex:1;padding:22px;overflow:auto;max-height:640px}
+.msg{display:flex;gap:12px;margin-bottom:16px}
+.msg.user{flex-direction:row-reverse}
+.avatar{
+  width:38px;height:38px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+}
+.user .avatar{background:#26364d}
+.bubble{
+  background:var(--card2); border:1px solid var(--border); padding:14px 15px; border-radius:18px;
+  max-width:720px; line-height:1.55; white-space:pre-wrap;
+}
+.user .bubble{background:rgba(16,183,201,.18);border-color:rgba(16,183,201,.35)}
+.quick{display:flex;gap:10px;flex-wrap:wrap;padding:0 22px 14px}
+.quick button{
+  background:#121d2e;color:#e7f0fb;border:1px solid var(--border);border-radius:18px;
+  padding:10px 13px;cursor:pointer;font-size:.92rem;
+}
+.quick button:hover{border-color:var(--accent)}
+.input{display:flex;gap:10px;padding:16px;border-top:1px solid var(--border)}
+textarea{
+  flex:1;min-height:56px;max-height:135px;resize:vertical;border:1px solid var(--border);
+  border-radius:18px;background:#0e1624;color:var(--text);padding:14px;font-size:1rem;
+}
+.send{
+  width:60px;border:none;border-radius:18px;color:white;font-size:1.35rem;cursor:pointer;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+}
+.sidebar{border-left:1px solid var(--border);background:rgba(7,11,24,.28);padding:18px}
+.box{background:#0e1624;border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:13px}
+.box h3{margin:0 0 8px;color:var(--accent)}
+.box p,.box li{color:var(--muted);font-size:.92rem}
+.box ul{padding-left:18px;margin:8px 0}
+.notice{color:var(--warning)!important}
+.footer{text-align:center;color:var(--muted);font-size:.85rem;padding:14px}
+.loading{opacity:.75}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{border-left:none;border-top:1px solid var(--border)}
+  .status{display:none}
+  .title h1{font-size:1.45rem}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="card">
+    <div class="header">
+      <div class="icon">🎯</div>
+      <div class="title">
+        <h1>FinanzaSmart IA – Tutor de Ahorro Inteligente</h1>
+        <p>Recurso de apoyo al aprendizaje del Capítulo 2</p>
+      </div>
+      <div class="status">● En línea</div>
+    </div>
+
+    <div class="layout">
+      <main class="chat">
+        <div id="messages" class="messages"></div>
+        <div class="quick"><button onclick="quick(`¿Qué es el ahorro inteligente?`)">¿Qué es el ahorro inteligente?</button>
+<button onclick="quick(`Ayúdame a crear una meta financiera`)">Ayúdame a crear una meta financiera</button>
+<button onclick="quick(`Explícame la regla 50/30/20`)">Explícame la regla 50/30/20</button>
+<button onclick="quick(`¿Qué es un fondo de emergencia?`)">¿Qué es un fondo de emergencia?</button>
+<button onclick="quick(`Analiza mi plan de ahorro`)">Analiza mi plan de ahorro</button></div>
+        <div class="input">
+          <textarea id="userInput" placeholder="Escribe tu duda o caso financiero..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+          <button class="send" onclick="sendMessage()">➤</button>
+        </div>
+      </main>
+
+      <aside class="sidebar">
+        <div class="box">
+          <h3>¿Qué puedo aprender aquí?</h3>
+          <ul><li>Importancia del ahorro</li>
+<li>Tipos de ahorro</li>
+<li>Metas financieras</li>
+<li>Regla 50/30/20</li>
+<li>Fondo de emergencia</li>
+<li>Estrategias de ahorro</li></ul>
+        </div>
+        <div class="box">
+          <h3>Actividad sugerida</h3>
+          <p>Escribe tu meta, monto requerido y plazo. El chatbot te ayudará a revisar si tu plan de ahorro es realista.</p>
+        </div>
+        <div class="box">
+          <h3>Uso responsable</h3>
+          <p class="notice">No compartas contraseñas, números de cuenta ni datos bancarios sensibles.</p>
+        </div>
+        <div class="box">
+          <h3>Control</h3>
+          <button class="quick-btn" onclick="clearChat()" style="width:100%;padding:10px;border-radius:12px;border:none;background:#1d3557;color:white;cursor:pointer;">Limpiar conversación</button>
+        </div>
+      </aside>
+    </div>
+    <div class="footer">FinanzaSmart IA · Recurso educativo del microcurso virtual de educación financiera</div>
+  </div>
+</div>
+<script>
+const SYSTEM_PROMPT = `Eres FinanzaSmart IA, tutor virtual del Capítulo 2: Ahorro inteligente y metas financieras.
+Tu función es resolver dudas y generar nuevos conocimientos para estudiantes universitarios.
+Trabaja únicamente contenidos relacionados con ahorro, tipos de ahorro, metas financieras, regla 50/30/20, fondo de emergencia, estrategias de ahorro y planificación financiera personal.
+Responde en español claro, didáctico y amigable. Usa ejemplos en bolivianos (Bs).
+Cuando analices un plan de ahorro, organiza la respuesta en: evaluación de la meta, cálculo del ahorro, dificultades, estrategias, ajustes y conclusión.
+Haz preguntas si faltan datos. No recomiendes inversiones riesgosas, créditos específicos ni productos financieros concretos. Tu enfoque es educativo.`;
+let messages = [];
+
+function addMessage(text, type){
+  const container = document.getElementById("messages");
+  const row = document.createElement("div");
+  row.className = "msg " + type;
+  row.innerHTML = `<div class="avatar">${type==="user" ? "👤" : "🤖"}</div><div class="bubble">${escapeHtml(text)}</div>`;
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+  return row.querySelector(".bubble");
+}
+
+function escapeHtml(text){
+  return String(text).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+
+function quick(text){
+  document.getElementById("userInput").value = text;
+  sendMessage();
+}
+
+async function sendMessage(){
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if(!text) return;
+
+  addMessage(text, "user");
+  messages.push({ role:"user", content:text });
+  input.value = "";
+
+  const loading = addMessage("Estoy analizando tu consulta...", "bot");
+  loading.classList.add("loading");
+
+  try{
+    const res = await fetch("/.netlify/functions/chat", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ systemPrompt:SYSTEM_PROMPT, messages })
+    });
+
+    const data = await res.json();
+    if(!res.ok){
+      loading.textContent = data.error || "Error de conexión.";
+      return;
+    }
+
+    loading.classList.remove("loading");
+    loading.textContent = data.answer;
+    messages.push({ role:"assistant", content:data.answer });
+  }catch(e){
+    loading.textContent = "No se pudo conectar con la función de Netlify. Verifica el deploy y la variable OPENAI_API_KEY.";
+  }
+}
+
+function clearChat(){
+  messages = [];
+  document.getElementById("messages").innerHTML = "";
+  addMessage(`¡Hola! Soy FinanzaSmart IA para la Clase 2. Puedo ayudarte con ahorro, metas financieras, regla 50/30/20 y fondo de emergencia. Escribe tu duda o utiliza una pregunta rápida.`, "bot");
+}
+
+window.onload = () => clearChat();
+</script>
+</body>
+</html>
